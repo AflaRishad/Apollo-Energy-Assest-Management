@@ -8,6 +8,7 @@ ENV WEBROOT=/var/www/html/public
 ENV SESSION_DRIVER=file
 ENV CACHE_STORE=file
 ENV DB_CONNECTION=pgsql
+ENV RUN_SCRIPTS=1
 RUN composer install --no-dev --optimize-autoloader --working-dir=/var/www/html
 RUN mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/framework/testing storage/logs bootstrap/cache && chmod -R a+w storage bootstrap/cache
-ENTRYPOINT ["/bin/sh", "/var/www/html/entrypoint.sh"]
+CMD ["/start.sh"]

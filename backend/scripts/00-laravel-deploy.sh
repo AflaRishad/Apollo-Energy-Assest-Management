@@ -1,9 +1,7 @@
-#!/usr/bin/env bash
-   echo "Running composer"
-   composer install --no-dev --working-dir=/var/www/html
-   echo "Caching config..."
-   php artisan config:cache
-   echo "Caching routes..."
-   php artisan route:cache
-   echo "Running migrations..."
-   php artisan migrate --force
+#!/bin/sh
+set -e
+
+cd /var/www/html
+/usr/local/bin/php artisan config:cache
+/usr/local/bin/php artisan route:cache
+/usr/local/bin/php artisan migrate --force

@@ -113,7 +113,7 @@ Set `VITE_API_URL` in the frontend `.env` to point at the backend (`http://local
 
 ### Docker (Backend)
 
-The backend ships with a `Dockerfile` and an entrypoint script that runs database setup and migrations on container start.
+The backend ships with a `Dockerfile`; its image startup hook caches Laravel configuration and routes, then runs database migrations before starting the web services.
 
 ```bash
 cd backend
@@ -121,7 +121,7 @@ docker build -t apollo-backend .
 docker run -p 8000:8000 --env-file .env apollo-backend
 ```
 
-Make sure `DB_CONNECTION`, `DB_HOST`, and related PostgreSQL variables are set for the target environment before starting the container — the entrypoint script depends on them to run migrations.
+Make sure `APP_KEY` and the PostgreSQL connection variables (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`) are set in the target environment before starting the container — startup runs migrations against that database.
 
 ### Frontend Deployment (Vercel)
 
@@ -135,7 +135,7 @@ app/Http/Controllers/Api/ # AuthController, ProjectController, TaskController
 app/Models/ # User, Project, Task
 routes/api.php
 Dockerfile
-entrypoint.sh
+scripts/00-laravel-deploy.sh
 
 frontend/
 src/App.tsx # Router
@@ -155,7 +155,7 @@ vercel.json # Deployment rewrites config
 * Access `project.tasks ?? []` on the frontend to avoid crashes when the array is undefined.
 * `priority` must be included in the Task model's fillable attributes, or priority updates silently no-op.
 * On Windows, close and reopen the terminal after editing `PATH` (PHP/Composer/psql) for changes to take effect.
-* In Docker, migrations run via the entrypoint script on container start — don't run `php artisan migrate` manually inside the same container unless the entrypoint has already completed.
+* In Docker, migrations run through the base image's startup script hook — don't run `php artisan migrate` manually inside the same container unless startup has already completed.
 
 ## Roadmap
 
