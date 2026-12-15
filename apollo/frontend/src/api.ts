@@ -1,6 +1,7 @@
-const API_URL =
-  (import.meta.env.VITE_API_URL as string | undefined) ||
-  (window.location.hostname === 'localhost' ? 'http://localhost:8000/api' : '/api')
+const configuredApiUrl = (import.meta.env.VITE_API_URL as string | undefined)?.trim()
+const API_URL = configuredApiUrl
+  ? configuredApiUrl.replace(/\/$/, '')
+  : (window.location.hostname === 'localhost' ? 'http://localhost:8000/api' : '/api')
 export class ApiError extends Error {
   status: number
   errors?: Record<string, string[]>
@@ -26,13 +27,17 @@ async function request<T>(
   })
 
   if (res.status === 204) return undefined as T
-  const data = await res.json().catch(() => ({}))
+  const data = await res.json().catch(() => null)
   if (!res.ok) {
     if (res.status === 401) {
       localStorage.removeItem('token')
       localStorage.removeItem('user')
     }
-    throw new ApiError(data.message || 'Request failed', res.status, data.errors)
+    const message = data?.message
+      || (res.status === 404 ? 'API endpoint not found' : null)
+      || (res.status === 405 ? 'API method not allowed. Check VITE_API_URL.' : null)
+      || 'Unable to reach the API. Check VITE_API_URL and deployment logs.'
+    throw new ApiError(message, res.status, data?.errors)
   }
   return data as T
 }

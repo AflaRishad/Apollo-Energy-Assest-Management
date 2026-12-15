@@ -1,4 +1,4 @@
 #!/bin/sh
-touch database/database.sqlite
+set -e
 php artisan migrate --force
 exec /start.sh
