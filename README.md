@@ -113,15 +113,15 @@ Set `VITE_API_URL` in the frontend `.env` to point at the backend (`http://local
 
 ### Docker (Backend)
 
-The backend ships with a `Dockerfile`; its image startup hook caches Laravel configuration and routes, then runs database migrations before starting the web services.
+The backend ships with a `Dockerfile` based on PHP 8.4 and Apache. On startup, it caches Laravel configuration and routes, runs database migrations, then starts Apache on Render's `PORT` (default `10000`).
 
 ```bash
 cd backend
 docker build -t apollo-backend .
-docker run -p 8000:8000 --env-file .env apollo-backend
+docker run -p 8000:10000 -e PORT=10000 --env-file .env apollo-backend
 ```
 
-Make sure `APP_KEY` and the PostgreSQL connection variables (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`) are set in the target environment before starting the container — startup runs migrations against that database.
+Make sure `APP_KEY` and the PostgreSQL connection variables (`DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`) are set in the target environment before starting the container — startup runs migrations against that database. For Neon, set `DB_CONNECTION=pgsql` and `DB_SSLMODE=require` in Render as well.
 
 ### Frontend Deployment (Vercel)
 
