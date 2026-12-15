@@ -1,4 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+const API_URL =
+  (import.meta.env.VITE_API_URL as string | undefined) ||
+  (window.location.hostname === 'localhost' ? 'http://localhost:8000/api' : '/api')
 export class ApiError extends Error {
   status: number
   errors?: Record<string, string[]>
